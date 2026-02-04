@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Professional Dashboard - Users</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- 1. CORE THEME VARIABLES --- */
+        :root {
+            --primary: #4361ee;
+            --secondary: #3f37c9;
+            --success: #4cc9f0;
+            --warning: #f72585;
+            --dark: #2b2d42;
+            --light: #f8f9fa;
+            --gray: #8f8f8f;
+            --bg-body: #f5f7fb;
+            --white: #ffffff;
+            --sidebar-width: 250px;
+            --header-height: 70px;
+            --border: #d2d2d2;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+
+        body { background-color: var(--bg-body); color: var(--dark); overflow-x: hidden; }
+
+        .container { display: flex; min-height: 100vh; }
+
+        /* --- 2. SIDEBAR STYLES --- */
+        .sidebar {
+            width: var(--sidebar-width);
+            background-color: #000000;
+            position: fixed;
+            height: 100vh;
+            z-index: 1000;
+            transition: all 0.3s ease;
+        }
+
+        .logo {
+            padding: 20px;
+            text-align: center;
+            height: var(--header-height);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .logo h2 { color: var(--primary); font-size: 1.5rem; }
+        .logo span { color: var(--warning); }
+
+        .nav-links { padding: 20px 0; list-style: none; }
+        .nav-links a {
+            display: flex;
+            align-items: center;
+            padding: 15px 25px;
+            color: var(--gray);
+            text-decoration: none;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .nav-links a:hover, .nav-links a.active {
+            background-color: rgba(67, 97, 238, 0.1);
+            color: var(--primary);
+            border-left: 4px solid var(--primary);
+        }
+
+        .nav-links a i { margin-right: 12px; font-size: 1.1rem; width: 25px; }
+
+        /* --- 3. MAIN CONTENT & HEADER --- */
+        .main-content {
+            flex: 1;
+            margin-left: var(--sidebar-width);
+            width: calc(100% - var(--sidebar-width));
+            transition: all 0.3s ease;
+        }
+
+        header {
+            height: var(--header-height);
+            background-color: var(--white);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 30px;
+            position: sticky;
+            top: 0;
+            z-index: 99;
+        }
+
+        .header-left { display: flex; align-items: center; gap: 15px; }
+
+        .menu-toggle {
+            display: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--dark);
+        }
+
+        .search-box {
+            display: flex;
+            align-items: center;
+            background-color: var(--bg-body);
+            border-radius: 30px;
+            padding: 8px 20px;
+            width: 300px;
+        }
+        .search-box input { border: none; background: transparent; outline: none; margin-left: 10px; width: 100%; }
+
+        /* --- 4. DATA SECTION --- */
+        .content { padding: 30px; }
+
+        .welcome-section {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+        }
+
+        .action-card {
+            background: var(--white);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            text-align: center;
+        }
+
+        .btn-load {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 16px;
+            font-weight: 600;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: 0.3s;
+            box-shadow: 0 4px 15px rgba(67, 97, 238, 0.3);
+        }
+
+        .btn-load:hover {
+            background: var(--secondary);
+            transform: translateY(-2px);
+        }
+
+        /* --- 5. TABLE STYLES --- */
+        .table-container {
+            margin-top: 30px;
+            display: none;
+            animation: fadeIn 0.5s ease-in-out;
+            overflow-x: auto; /* For responsive table */
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        table {
+            width: 100%;
+            min-width: 600px; /* Ensures table doesn't squish too much */
+            background: white;
+            border-collapse: collapse;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+
+        table th {
+            background-color: #f8faff;
+            color: var(--dark);
+            text-align: left;
+            padding: 15px;
+            border-bottom: 2px solid var(--bg-body);
+        }
+
+        table td {
+            padding: 15px;
+            border-bottom: 1px solid var(--bg-body);
+            color: var(--gray);
+            font-size: 14px;
+        }
+
+        .status-pill {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            background: #e1f7ed;
+            color: #10b981;
+        }
+
+        /* --- 6. RESPONSIVE MEDIA QUERIES --- */
+        @media (max-width: 992px) {
+            .sidebar { left: -100%; }
+            .sidebar.active { left: 0; }
+            .main-content { margin-left: 0; width: 100%; }
+            .menu-toggle { display: block; }
+        }
+
+        @media (max-width: 768px) {
+            header { padding: 0 15px; }
+            .search-box { width: 150px; }
+            .search-box input::placeholder { font-size: 12px; }
+           
+            .welcome-section h1 { font-size: 1.5rem; }
+            .content { padding: 15px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <aside class="sidebar" id="sidebar">
+            <div class="logo">
+                <h2>Dash<span>Board</span></h2>
+            </div>
+            <ul class="nav-links">
+                <li><a href="indexxing.html"><i class="fas fa-home"></i> Dashboard</a></li>
+                <li><a href="userdata.html" class="active"><i class="fas fa-users"></i> Users</a></li>
+                <li><a href="messege.html"><i class="fas fa-envelope"></i> Messages</a></li>
+                <li><a href="dummy.html"><i class="fas fa-database"></i> Dummy Data</a></li>
+                <li><a href="#"><i class="fas fa-cog"></i> Settings</a></li>
+                <li><a href="#"><i class="fas fa-question-circle"></i> Help</a></li>
+            </ul>
+        </aside>
+
+        <div class="main-content">
+            <header>
+                <div class="header-left">
+                    <div class="menu-toggle" onclick="toggleSidebar()">
+                        <i class="fas fa-bars"></i>
+                    </div>
+                    <div class="search-box">
+                        <i class="fas fa-search" style="color: var(--gray);"></i>
+                        <input type="text" placeholder="Search users...">
+                    </div>
+                </div>
+
+                <div class="user-profile" style="display: flex; align-items: center; gap: 10px;">
+                    <img src="https://ui-avatars.com/api/?name=M+Sufyan&background=4361ee&color=fff" alt="User" style="width: 40px; height: 40px; border-radius: 50%;">
+                    <span style="font-weight: 600;">M.Sufyan</span>
+                </div>
+            </header>
+
+            <div class="content">
+                <section class="welcome-section">
+                    <div class="welcome-text">
+                        <h1>User Management</h1>
+                        <p>View and manage all registered customers in the system.</p>
+                    </div>
+                </section>
+
+                <div class="action-card">
+                    <h2 style="margin-bottom: 15px;">Customer Database</h2>
+                    <p style="color: var(--gray); margin-bottom: 20px;">Click the button below to fetch the latest user records.</p>
+                    <button class="btn-load" onclick="loadData()">
+                        <i class="fas fa-download"></i> <span id="btnText">Load Customer Data</span>
+                    </button>
+                </div>
+
+                <div class="table-container" id="userTable">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>User ID</th>
+                                <th>Full Name</th>
+                                <th>Email Address</th>
+                                <th>Location</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>#USR-001</td>
+                                <td style="color: var(--dark); font-weight: 500;">Ali Khan</td>
+                                <td>ali.khan@email.com</td>
+                                <td>Karachi, PK</td>
+                                <td><span class="status-pill">Active</span></td>
+                            </tr>
+                            <tr>
+                                <td>#USR-002</td>
+                                <td style="color: var(--dark); font-weight: 500;">Sarah Ahmed</td>
+                                <td>sarah.a@email.com</td>
+                                <td>Lahore, PK</td>
+                                <td><span class="status-pill">Active</span></td>
+                            </tr>
+                            <tr>
+                                <td>#USR-002</td>
+                                <td style="color: var(--dark); font-weight: 500;">Sarah Ahmed</td>
+                                <td>sarah.a@email.com</td>
+                                <td>Lahore, PK</td>
+                                <td><span class="status-pill">Active</span></td>
+                            </tr>
+                            <tr>
+                                <td>#USR-002</td>
+                                <td style="color: var(--dark); font-weight: 500;">Sarah Ahmed</td>
+                                <td>sarah.a@email.com</td>
+                                <td>Lahore, PK</td>
+                                <td><span class="status-pill">Active</span></td>
+                            </tr>
+                            <tr>
+                                <td>#USR-003</td>
+                                <td style="color: var(--dark); font-weight: 500;">Zeeshan Malik</td>
+                                <td>zee.malik@email.com</td>
+                                <td>Islamabad, PK</td>
+                                <td><span class="status-pill">Active</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Sidebar Toggle for Mobile
+        function toggleSidebar() {
+            document.getElementById("sidebar").classList.toggle("active");
+        }
+
+        // Load Data Functionality
+        function loadData() {
+            var table = document.getElementById("userTable");
+            var btnText = document.getElementById("btnText");
+
+            if (table.style.display === "none" || table.style.display === "") {
+                table.style.display = "block";
+                btnText.innerText = "Hide Customer Data";
+            } else {
+                table.style.display = "none";
+                btnText.innerText = "Load Customer Data";
+            }
+        }
+
+        // Close sidebar when clicking outside on mobile
+        document.addEventListener('click', function(event) {
+            var sidebar = document.getElementById('sidebar');
+            var menuToggle = document.querySelector('.menu-toggle');
+            if (window.innerWidth <= 992) {
+                if (!sidebar.contains(event.target) && !menuToggle.contains(event.target)) {
+                    sidebar.classList.remove('active');
+                }
+            }
+        });
+    </script>
+</body>
+</html>

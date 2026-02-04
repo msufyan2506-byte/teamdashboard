@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Black Dashboard - Product Inventory</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        /* --- 1. CORE VARIABLES --- */
+        :root {
+            --primary: #4361ee;
+            --secondary: #3f37c9;
+            --success: #4cc9f0;
+            --warning: #f72585;
+            --dark: #2b2d42;
+            --light: #ffffff;
+            --gray: #8d99ae;
+            --bg-body: #f5f7fb;
+            --white: #ffffff;
+            --sidebar-width: 250px;
+            --header-height: 70px;
+            --border: #e0e0e0;
+            --shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-body);
+            color: var(--dark);
+            overflow-x: hidden;
+        }
+
+        .container {
+            display: flex;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        /* --- 2. SIDEBAR --- */
+        .sidebar {
+            width: var(--sidebar-width);
+            background-color: #000000; /* Black Sidebar */
+            position: fixed;
+            height: 100%;
+            z-index: 1000;
+            transition: all 0.3s ease;
+            left: 0;
+            top: 0;
+            overflow-y: auto;
+        }
+
+        .logo {
+            height: var(--header-height);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-bottom: 1px solid #333;
+        }
+
+        .logo h2 { color: var(--primary); font-size: 1.5rem; }
+        .logo span { color: var(--warning); }
+
+        .nav-links { padding: 20px 0; list-style: none; }
+        
+        .nav-links li a {
+            display: flex;
+            align-items: center;
+            padding: 15px 25px;
+            color: #c1c1c1;
+            text-decoration: none;
+            transition: 0.3s;
+            font-weight: 500;
+            border-left: 4px solid transparent;
+        }
+
+        .nav-links li a:hover, .nav-links li a.active {
+            background-color: rgba(67, 97, 238, 0.1);
+            color: var(--primary);
+            border-left: 4px solid var(--primary);
+        }
+
+        .nav-links li a i { margin-right: 15px; width: 20px; text-align: center; }
+
+        .badge-count {
+            background: var(--warning);
+            color: white;
+            font-size: 10px;
+            padding: 2px 6px;
+            border-radius: 4px;
+            margin-left: auto;
+        }
+
+        /* --- 3. MAIN CONTENT --- */
+        .main-content {
+            flex: 1;
+            margin-left: var(--sidebar-width);
+            width: calc(100% - var(--sidebar-width));
+            transition: all 0.3s ease;
+        }
+
+        /* --- HEADER --- */
+        header {
+            height: var(--header-height);
+            background-color: var(--white);
+            box-shadow: var(--shadow);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 20px;
+            position: sticky;
+            top: 0;
+            z-index: 900;
+        }
+
+        /* Hamburger Menu (Hidden on Desktop) */
+        .menu-toggle {
+            font-size: 1.5rem;
+            cursor: pointer;
+            display: none;
+            color: var(--dark);
+        }
+
+        .search-box {
+            display: flex;
+            align-items: center;
+            background-color: var(--bg-body);
+            border-radius: 30px;
+            padding: 10px 20px;
+            width: 300px;
+        }
+        .search-box input { border: none; background: transparent; outline: none; margin-left: 10px; width: 100%; }
+
+        .user-info { display: flex; align-items: center; }
+        .user-profile { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+        .user-profile img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; }
+        .user-name { font-weight: 600; display: block; }
+
+        /* --- CONTENT BODY --- */
+        .content-body { padding: 30px; }
+
+        .welcome-card {
+            background: linear-gradient(135deg, #1a1d20, #000);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .welcome-card h2 { color: var(--primary); margin-bottom: 5px; }
+        .welcome-card p { opacity: 0.8; font-size: 14px; }
+
+        .action-button {
+            padding: 12px 25px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .action-button:hover { background: var(--secondary); transform: translateY(-2px); }
+
+        /* --- TABLE --- */
+        .table-container {
+            background: var(--white);
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: var(--shadow);
+            display: none; /* Initially Hidden */
+            overflow-x: auto; /* IMPORTANT FOR MOBILE */
+        }
+
+        .styled-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+            min-width: 600px; /* Ensures table doesn't squash too much */
+        }
+
+        .styled-table th {
+            background-color: #f8faff;
+            color: var(--dark);
+            text-align: left;
+            padding: 15px;
+            font-weight: 600;
+        }
+
+        .styled-table td { padding: 15px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+        .styled-table tbody tr:hover { background-color: #fcfcff; }
+
+        .product-img { border-radius: 8px; object-fit: cover; background: #eee; border: 1px solid var(--border); }
+        .price-tag { font-weight: 700; color: #10b981; }
+        .cat-badge { background: #eef2ff; color: #4361ee; padding: 4px 10px; border-radius: 15px; font-size: 12px; }
+
+        /* --- RESPONSIVE MEDIA QUERIES --- */
+        @media (max-width: 991px) {
+            .sidebar { left: -250px; } /* Hide Sidebar by default */
+            .sidebar.active { left: 0; } /* Show when active */
+            
+            .main-content { margin-left: 0; width: 100%; }
+            
+            .menu-toggle { display: block; margin-right: 15px; }
+            
+            .search-box { width: 200px; } /* Smaller search box */
+        }
+
+        @media (max-width: 576px) {
+            .welcome-card { flex-direction: column; text-align: center; }
+           
+            .content-body { padding: 15px; }
+            header { padding: 0 15px; }
+        }
+        
+        /* Overlay for mobile when sidebar is open */
+        .overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 999;
+            display: none;
+        }
+        .overlay.active { display: block; }
+    </style>
+</head>
+<body>
+
+    <div class="overlay" id="overlay" onclick="toggleSidebar()"></div>
+
+    <div class="container">
+        <aside class="sidebar" id="sidebar">
+            <div class="logo">
+                <h2>Dash<span>Board</span></h2>
+            </div>
+            <ul class="nav-links">
+                <li><a href="indexxing.html" class="active"><i class="fas fa-home"></i> Dashboard</a></li>
+                <li><a href="userdata.html"><i class="fas fa-users"></i> Users</a></li>
+                <li><a href="messege.html"><i class="fas fa-envelope"></i> Messages <span class="badge-count">3</span></a></li>
+                <li><a href="dummy.html"><i class="fas fa-shopping-cart"></i> Dummy Data</a></li>
+                <li><a href="#"><i class="fas fa-cog"></i> Settings</a></li>
+                <li><a href="#"><i class="fas fa-question-circle"></i> Help</a></li>
+            </ul>
+        </aside>
+
+        <div class="main-content">
+            <header>
+                <div style="display:flex; align-items:center;">
+                    <div class="menu-toggle" onclick="toggleSidebar()">
+                        <i class="fas fa-bars"></i>
+                    </div>
+                    
+                    <div class="search-box">
+                        <i class="fas fa-search" style="color: var(--gray);"></i>
+                        <input type="text" placeholder="Search...">
+                    </div>
+                </div>
+
+                <div class="user-info">
+                    <div class="user-profile">
+                        <img src="https://ui-avatars.com/api/?name=M+Sufyan&background=4361ee&color=fff" alt="User">
+                        <span class="user-name">Sufyan</span>
+                    </div>
+                </div>
+            </header>
+
+            <div class="content-body">
+                <div class="welcome-card">
+                    <div>
+                        <h2>Inventory API Data</h2>
+                        <p>Fetch real-time product information from DummyJSON API.</p>
+                    </div>
+                    <button id="dataBtn" class="action-button" onclick="toggleData()">
+                        <i class="fas fa-sync-alt"></i> &nbsp;Load Product Data
+                    </button>
+                </div>
+
+                <div class="table-container" id="tableBox">
+                    <table class="styled-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Product Details</th>
+                                <th>Price</th>
+                                <th>Category</th>
+                                <th>Image</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 1. Sidebar Toggle Logic for Mobile
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('overlay');
+            
+            sidebar.classList.toggle('active');
+            overlay.classList.toggle('active');
+        }
+
+        // 2. Data Fetch Logic
+        function toggleData() {
+            const tableBox = document.getElementById("tableBox");
+            const btn = document.getElementById("dataBtn");
+            const tbody = document.getElementById("tableBody");
+
+            // Check if Table is currently Hidden
+            const isHidden = (window.getComputedStyle(tableBox).display === "none");
+
+            if (isHidden) {
+                // Show Table
+                tableBox.style.display = "block";
+                tableBox.style.animation = "slideIn 0.5s ease";
+                btn.innerHTML = '<i class="fas fa-times"></i> &nbsp;Close Data';
+                btn.style.backgroundColor = "#ef233c"; // Red for Close
+                
+                // Loader
+                tbody.innerHTML = "<tr><td colspan='5' style='text-align:center; padding: 40px;'><i class='fas fa-spinner fa-spin'></i> Loading data of products...</td></tr>";
+
+                // Fetch API
+                fetch("https://dummyjson.com/products?limit=10")
+                .then(res => res.json())
+                .then(data => {
+                    tbody.innerHTML = ""; // Clear loader
+                    data.products.forEach(item => {
+                        tbody.innerHTML += `
+                        <tr>
+                            <td>#${item.id}</td>
+                            <td>
+                                <div style="font-weight:600;">${item.title}</div>
+                                <div style="font-size:11px; color:#8d99ae;">${item.brand}</div>
+                            </td>
+                            <td><span class="price-tag">$${item.price}</span></td>
+                            <td><span class="cat-badge">${item.category}</span></td>
+                            <td><img src="${item.thumbnail}" width="45" height="45" class="product-img"></td>
+                        </tr>`;
+                    });
+                })
+                .catch(err => {
+                    tbody.innerHTML = "<tr><td colspan='5' style='text-align:center; color:red;'>Error Loading Data!</td></tr>";
+                });
+
+            } else {
+                // Hide Table
+                tableBox.style.display = "none";
+                btn.innerHTML = '<i class="fas fa-sync-alt"></i> &nbsp;Load Product Data';
+                btn.style.backgroundColor = "#4361ee"; // Original Blue
+                tbody.innerHTML = ""; 
+            }
+        }
+        
+        // Add SlideIn Animation Keyframes via JS/CSS injection
+        const styleSheet = document.createElement("style");
+        styleSheet.innerText = `@keyframes slideIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }`;
+        document.head.appendChild(styleSheet);
+    </script>
+</body>
+</html>
